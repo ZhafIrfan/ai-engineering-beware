@@ -48,10 +48,10 @@
 | **1. Hybrid AI + Deterministic Calculation** | `FR1`, `FR2`, `FR3`, `NFR2` | Single LLM prompt for everything; Pure rule-based system | **3-Module Processing Layer** (ML Risk Classifier + RAG Policy Verifier + Deterministic Math Engine) | Slightly more orchestration across three modules, accepted for `100%` arithmetic accuracy and grounded citations. |
 | **2. Pre-Model Demographic Filtering with Held-Out Audit** | `RAI1` (`<= 5%` parity gap) | Train on all 23 columns; Delete demographics completely from disk | **Strip demographics before ML scoring, retain in Layer 3 store for parity checks** | Minor potential drop in raw predictive accuracy, accepted to prevent demographic bias while keeping auditability. |
 
-## 3. Initial Requirements Traceability Matrix (Step C4)
+## 3. Initial Requirements Traceability Matrix
 
-| Objective | Requirement | Evaluation Criterion | Architecture Element (V1) | Later Evidence (Weeks 3–5) |
+| Objective | Requirement | Evaluation Criterion | Architecture Element (V1) | Verification Artefact |
 | :--- | :--- | :--- | :--- | :--- |
-| **Objective 01** | `FR2`, `RAI2` | Policy Accuracy (`>= 85%`) & Citation Grounding (`100%`) | Layer 2 **Policy Retrieval & Grounding** + Layer 3 **Policy Knowledge Base (`S02`)** | `prepared_text.jsonl` lineage (`Week 3`) + 30-query RAG evaluation (`Topic 5`). |
-| **Objective 02** | `RAI1`, `NFR2` | Demographic Parity (`<= 5%`) & SHA-256 Reproducibility (`100%`) | Layer 2 **Input Privacy Filter** & **Fairness Gate** + Layer 3 **Audit Logs** | `Cell 9` repeatability smoke check (`Week 3`) + stratified parity audit (`Topic 4/5`). |
-| **Objective 03** | `FR1`, `FR3`, `NFR1` | `ROC-AUC >= 0.75`, `F1 >= 0.70`, `100%` formula exactness, `< 3.0 s` latency | Layer 2 **Return Risk Scoring** + **Deterministic Financial/Eco Engine** | Held-out test metrics, formula assertions, and latency benchmark (`Topic 5`). |
+| **Objective 01** | `FR2`, `RAI2` | Policy Accuracy (`>= 85%`) & Citation Grounding (`100%`) | Layer 2 **Policy Retrieval & Grounding** + Layer 3 **Policy Knowledge Base (`S02`)** | Policy retrieval citation audit & source chunk verification |
+| **Objective 02** | `RAI1`, `NFR2` | Demographic Parity (`<= 5%`) & SHA-256 Reproducibility (`100%`) | Layer 2 **Input Privacy Filter** & **Fairness Gate** + Layer 3 **Audit Logs** | `week3_manifest.json`, repeatability smoke check & demographic parity audit |
+| **Objective 03** | `FR1`, `FR3`, `NFR1` | `ROC-AUC >= 0.75`, `F1 >= 0.70`, `100%` formula exactness, `< 3.0 s` latency | Layer 2 **Return Risk Scoring** + **Deterministic Financial/Eco Engine** | Held-out test-set metrics, formula assertion checks & latency benchmark |
