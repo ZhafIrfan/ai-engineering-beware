@@ -47,5 +47,4 @@ Version: 1.0
 | **RAI1** | **Fairness & Demographic Bias** | Return risk scores shall not discriminate across customer demographic groups (`User_Gender`, `User_Age`). | Exclude demographics from training inputs and compare stratified mean risk scores on held-out demographic cohorts. | Maximum absolute risk-score parity gap | `<= 5 percentage points` |
 | **RAI2** | **Transparency & Source Grounding** | Every policy eligibility decision shall cite the exact retrieved document chunk and flag insufficient evidence or late returns (`> 30` days) for human review. | Audit all policy-grounded evaluation outputs for citation presence and source-chunk match. | Citation presence rate; Source match rate | `100%` presence; `>= 95%` match |
 
-## Reflection (Part A)
-- **Most Difficult RAI Requirement to Enforce Technically:** **RAI1 (Fairness & Demographic Bias)** is the hardest to enforce because even after dropping `User_Age`, `User_Gender`, and `User_Location` from training features, proxy correlations can still appear through `Product_Category` or `Payment_Method`, requiring post-training stratified parity audits.
+
