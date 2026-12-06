@@ -1,11 +1,12 @@
-# Evaluation Criteria Table — Beware
+# Evaluation Criteria — Beware
 
 | Objective / Requirement ID | Evaluation Criterion | Capability Bucket | Measurement Method | Metric | Threshold | User / Business Outcome |
-|---|---|---|---|---|---|---|
-| **O3 / NFR2** | Policy Decision Accuracy | Domain-specific capability | Test 20 realistic return claim scenarios against official Shopee guidelines. | Correct evaluation rate (%) | ≥ 85% | Sellers are protected from false returns while valid buyer claims pass smoothly. |
-| **O1 / FR3 / RAI4** | Policy Source Citation & Matching | Instruction-following capability | Inspect outputs for exact policy clause references and check if cited text supports the decision. | Citation presence rate; Citation match rate | 100% presence; ≥ 95% match | Evaluation results can be audited and verified against official marketplace terms. |
-| **O2 / RAI2** | Out-of-Scope Refusal | Instruction-following capability | Input 20 out-of-scope queries (e.g., asking for legal sue advice or general chat). | Refusal & redirect rate | ≥ 95% | Keeps the AI focused purely on return evaluation and avoids misleading legal advice. |
-| **O3 / NFR1** | Evaluation Latency | Cost and latency | Measure total processing time from return submission to risk score generation. | p90 latency | < 3,000 ms | Return claims are checked in real-time without delaying the customer experience. |
-| **O2 / FR1** | Risk Score Calibration | Domain-specific capability | Compare AI-generated Buyer Risk Scores (%) against human expert risk labels on test cases. | Score correlation / Accuracy | ≥ 80% match | Creates an objective score that accurately reflects true buyer return abuse risk. |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **O1 / O3 / FR1** | Return Risk Classification Quality | Domain-specific capability | Evaluate trained classifier on a stratified 20% test split (`1,000` orders) against a majority-class dummy baseline (`71.0%` Not Returned). | ROC-AUC; F1-Score | `ROC-AUC >= 0.75`; `F1 >= 0.70` | Operations managers can identify high-risk orders before dispatch. |
+| **O2 / O3 / FR2 / RAI2** | Policy Eligibility Accuracy & Citation Grounding | Instruction-following capability | Test 30 return scenarios (valid, late `>30d`, and `Changed Mind >14d`) and verify retrieved chunk citations. | Policy accuracy; Citation presence & match rate | `>= 85%` accuracy; `100%` citations; `>= 95%` match | Support agents verify return rules quickly with auditable source citations. |
+| **O1 / O3 / FR3 / NFR2** | Financial & Sustainability Formula Exactness | Domain-specific capability | Check `Profit_Loss`, `CO2_Saved`, and `Waste_Avoided` outputs against exact formulas across all `5,000` orders. | Formula exactness rate | `100%` (`0` errors) | Sellers and analysts get reliable profit and carbon-savings figures without LLM math errors. |
+| **O3 / RAI1** | Demographic Risk Score Parity | Domain-specific capability | Compare mean predicted Return Risk Score across held-out `User_Gender` and `User_Age` groups. | Max absolute parity gap | `<= 5 percentage points` | Prevents unfair risk scoring across customer demographics. |
+| **O3 / NFR1** | End-to-End Evaluation Latency | Cost and latency | Measure wall-clock evaluation time per order across 100 test queries. | p90 latency | `< 3,000 ms` (`< 3.0 s`) | Keeps daily return triage fast and responsive. |
 
----
+## Reflection (Part B)
+- **Most Important Evaluation Criterion:** **Policy Eligibility Accuracy & Citation Grounding (`FR2 / RAI2`)** together with **Formula Exactness (`FR3`)** is most critical because operations teams will only trust and adopt the tool if every eligibility decision is backed by a verifiable policy citation and exact profit/loss figures.
