@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="g74Toqg367LuEHnA8tK1" name="Beware_Topic3_Pipeline_V1">
+    <mxGraphModel dx="2743" dy="1645" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="4z1sd9UNsqC7I313c6jd-1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;" value="BEWARE — V1 DATA ENGINEERING PIPELINE WORKFLOW (TOPIC 3 — PATHWAY B: TABULAR)&#xa;Expanded from Topic 2 Layer 3 (Structured Order &amp; Returns Store S01) | Driven by FR1, FR3, NFR2 &amp; RAI1" vertex="1">
+          <mxGeometry height="45" width="1040" x="-222.39999389648438" y="-393.80000019073486" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF3FA;strokeColor=#2B5B84;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=15;spacingTop=8;fontStyle=1;fontSize=11;fontColor=#2B5B84;" value="EXECUTABLE V1 TABULAR DATA PIPELINE (notebooks/week3_pipeline.ipynb — Cells 4, 5B, 6A/6B, 7, 8B, 9)" vertex="1">
+          <mxGeometry height="535" width="1560" x="-482.3999938964844" y="-333.80000019073486" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B5B84;strokeWidth=1.5;" value="&lt;b&gt;1. SOURCE (S01)&lt;/b&gt;&lt;br&gt;data/raw/returns_sustainability_dataset.csv&lt;br&gt;• Kaggle sowmihari/returns-management&lt;br&gt;• 5,000 rows x 23 cols (862,402 bytes)" vertex="1">
+          <mxGeometry height="135" width="420" x="-452.3999938964844" y="-288.80000019073486" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B5B84;strokeWidth=1.5;" value="&lt;b&gt;2. INGEST (resolve_source)&lt;/b&gt;&lt;br&gt;Explicit Path Selection &amp; Read&lt;br&gt;• Verify file exists under RAW_DIR&lt;br&gt;• Compute input SHA-256 fingerprint" vertex="1">
+          <mxGeometry height="135" width="420" x="87.60000610351562" y="-288.80000019073486" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B5B84;strokeWidth=1.5;" value="&lt;b&gt;3. INSPECT (inspect_table)&lt;/b&gt;&lt;br&gt;Schema, Null, Duplicate &amp; Slice Audit&lt;br&gt;• 0 NaNs, 0 exact duplicates&lt;br&gt;• Returned (1,450) vs Not Returned (3,550)" vertex="1">
+          <mxGeometry height="135" width="420" x="627.6000061035156" y="-288.80000019073486" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAFAF1;strokeColor=#1E8449;strokeWidth=1.8;" value="&lt;b&gt;4. PREPARE / TRANSFORM (prepare_table)&lt;/b&gt;&lt;br&gt;Structure-Aware Tabular Cleaning&lt;br&gt;• remove_exact_duplicates=True; trim_text=True&lt;br&gt;• Retain 31 loss &amp; 741 late-return edge cases" vertex="1">
+          <mxGeometry height="145" width="420" x="627.6000061035156" y="16.199999809265137" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9E7;strokeColor=#B7950B;strokeWidth=1.6;" value="&lt;b&gt;5. VALIDATE &amp; STORE (Cell 8B / Cell 9)&lt;/b&gt;&lt;br&gt;Stage Contract &amp; Repeatability Check&lt;br&gt;• Save data/processed/prepared_table.csv&lt;br&gt;• Assert 5,000 rows x 23 cols &amp; Cell 9 rerun PASS" vertex="1">
+          <mxGeometry height="145" width="420" x="87.60000610351562" y="16.199999809265137" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5EEF8;strokeColor=#6C3483;strokeWidth=1.6;" value="&lt;b&gt;6. RECORD LINEAGE (Cell 6A / 8B)&lt;/b&gt;&lt;br&gt;Provenance &amp; Checksum Manifests&lt;br&gt;• data/week3_manifest.json&lt;br&gt;• data/pipeline_v1/tabular/pipeline_manifest.json" vertex="1">
+          <mxGeometry height="145" width="420" x="-452.3999938964844" y="16.199999809265137" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=1.5;dashed=1;" value="&lt;b&gt;FAILURE POINT 1: Missing / Wrong Source File (Ingest)&lt;/b&gt;&lt;br&gt;Cause: Runtime reset or wrong CSV selected in RAW_DIR.&lt;br&gt;Response: resolve_source() raises FileNotFoundError and halts immediately." vertex="1">
+          <mxGeometry height="110" width="520" x="-312.3999938964844" y="261.19999980926514" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEDEC;strokeColor=#C0392B;strokeWidth=1.5;dashed=1;" value="&lt;b&gt;FAILURE POINT 2: Schema Drift / Non-Deterministic Output (Validate)&lt;/b&gt;&lt;br&gt;Cause: Corrupted export, row loss, or hash mismatch on rerun.&lt;br&gt;Response: Assertions &amp; Cell 9 check raise ValueError and block handoff." vertex="1">
+          <mxGeometry height="110" width="520" x="387.6000061035156" y="261.19999980926514" as="geometry" />
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-11" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4z1sd9UNsqC7I313c6jd-4" value="select_source()">
+          <mxGeometry relative="1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-12" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4z1sd9UNsqC7I313c6jd-5" value="pd.read_csv()">
+          <mxGeometry relative="1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-13" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4z1sd9UNsqC7I313c6jd-6" value="schema verified">
+          <mxGeometry relative="1" x="0.1" y="48" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-14" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4z1sd9UNsqC7I313c6jd-7" value="export CSV">
+          <mxGeometry relative="1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-15" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4z1sd9UNsqC7I313c6jd-8" value="SHA-256 verified">
+          <mxGeometry relative="1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-16" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#C0392B;strokeWidth=1.4;labelBackgroundColor=#FFFFFF;fontColor=#922B21;fontStyle=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="4z1sd9UNsqC7I313c6jd-9" value="if missing/unreadable">
+          <mxGeometry relative="1" x="-0.3" y="14" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="297.6000061035156" y="-68.80000019073486" />
+              <mxPoint x="27.600006103515625" y="-68.80000019073486" />
+              <mxPoint x="27.600006103515625" y="226.19999980926514" />
+              <mxPoint x="-52.399993896484375" y="226.19999980926514" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4z1sd9UNsqC7I313c6jd-17" edge="1" parent="1" source="4z1sd9UNsqC7I313c6jd-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#C0392B;strokeWidth=1.4;labelBackgroundColor=#FFFFFF;fontColor=#922B21;fontStyle=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="4z1sd9UNsqC7I313c6jd-10" value="if count/hash mismatch">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="297.6000061035156" y="226.19999980926514" />
+              <mxPoint x="647.6000061035156" y="226.19999980926514" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
