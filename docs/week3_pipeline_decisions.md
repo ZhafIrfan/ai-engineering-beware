@@ -1,33 +1,31 @@
-# Week 3 Pipeline Decisions & Stage Contracts — Beware
+# V1 Data Pipeline Decisions & Stage Contracts — Beware
 
-## Part B Preparation Comparison & Trade-Offs
+## 1. Requirement-to-Data & Pathway Traceability
+- **Linked Topic 2 Requirements:** `FR1` (Non-demographic return risk scoring), `FR3` (Deterministic `Profit_Loss`, `CO2_Saved`, and `Waste_Avoided` calculation), `NFR1` (`< 3.0 s` latency), `NFR2` (`100%` SHA-256 reproducibility and arithmetic exactness), and `RAI1` (Demographic fairness parity `<= 5%` gap).
+- **Selected Source:** `data/raw/returns_sustainability_dataset.csv` (`5,000` rows, `23` columns).
+- **Selected Pathway:** **Pathway B (CSV / Tabular)** (`Cell 5B` and `Cell 8B`), matching the structured tabular format of order transactions and sustainability metrics.
 
-| Pathway | Approach / Configuration A | Approach / Configuration B | Observed Evidence | Selected Approach and Trade-Off |
-| :--- | :--- | :--- | :--- | :--- |
-| **Pathway A (PDF Policy)** | Fixed-size character chunking (`size=500`) | Paragraph-aware character chunking (`size=500`) | Fixed chunking splits mid-sentence across return window clauses, whereas paragraph-aware chunking keeps complete policy rules intact within 500-character blocks. | **Selected: Paragraph-aware (`size=500`)** to preserve policy rule context for FR2/RAI4 citations. *Trade-off:* Basic whole-document splitter sets `page: None` rather than preserving PDF page numbers. |
-| **Pathway B (Tabular CSV)** | Raw uncleaned CSV (`returns_sustainability_dataset.csv`) | Deduplicated and whitespace-trimmed CSV (`remove_duplicates=True`, `trim_text=True`) | Input has 5,000 rows and 23 columns with 0 exact duplicates and 0 missing values. String trimming standardizes categorical labels (`Product_Category`, `Return_Status`, `Return_Reason`) while preserving all 5,000 rows. | **Selected: Deduplication + String Trimming** to guarantee clean category grouping for FR1/FR4 without altering target values or leaking train/test statistics. *Trade-off:* Synthetic flat `Return_Cost = 200` is retained as-is and flagged for Topic 4 review. |
+## 2. Part B Preparation Comparison & Configuration (Step B3)
 
----
+| Approach A (Raw Input) | Approach B (Prepared Configuration) | Observed Evidence | Selected Approach & Trade-Off |
+| :--- | :--- | :--- | :--- |
+| Unmodified raw CSV (`5,000` rows $\times$ `23` columns) without duplicate enforcement or whitespace trimming. | `REMOVE_DUPLICATES = True` and `TRIM_TEXT = True` (strip whitespace across all `11` string/object columns), while preserving all `23` columns, `31` negative `Profit_Loss` edge cases, and `741` late returns (`> 30` days). | Prepared output retains `5,000` rows $\times$ `23` columns (`0` exact duplicates removed); `0` missing values before and after; all `11` string columns (`Order_ID`, `Product_ID`, `User_ID`, `Order_Date`, `Product_Category`, `Shipping_Method`, `Payment_Method`, `User_Gender`, `User_Location`, `Return_Status`, `Return_Reason`) standardized without whitespace noise. | **Selected Approach B** (`remove_duplicates=True; trim_text=True`).<br>• **Benefit:** Guarantees clean categorical values and deterministic schema integrity (`NFR2`) without label leakage.<br>• **Accepted Limitation:** Demographic columns (`User_Age`, `User_Gender`, `User_Location`) remain in `prepared_table.csv` so downstream parity audits (`RAI1`) can evaluate held-out groups; downstream model training code must explicitly drop them (`FR1`). |
 
-## Engineering Architecture & Traceability
+## 3. Architecture & Ingestion Rationale
+- **ETL vs ELT Decision:** **ETL (Extract $\rightarrow$ Transform $\rightarrow$ Load)** is selected because the source is a compact `862 KB` CSV (`5,000` rows) where cleaning and schema checks execute in `< 1 second` in Python before saving `prepared_table.csv`.
+- **Batch vs Streaming Rationale:** **Batch ingestion** is selected for V1 because `returns_sustainability_dataset.csv` is a static historical snapshot (`2022-01-01` to `2025-09-03`) used for offline pipeline validation and baseline model development.
+- **Output Locations & Provenance Caveat:**
+  - Part B prepared output: `data/processed/prepared_table.csv`
+  - Part B lineage manifest: `data/week3_manifest.json`
+  - Part C pipeline output & run manifest: `data/pipeline_v1/tabular/prepared_table.csv` and `data/pipeline_v1/tabular/pipeline_manifest.json`
+  - **Provenance Caveat:** `Return_Cost = 200` is a simulated flat penalty in the synthetic Kaggle dataset, yielding `31` negative `Profit_Loss` records; these rows are retained as realistic low-value return edge cases rather than deleted.
 
-- **Linked Topic 2 Requirements:** `FR1` (Return Risk Score), `FR2` (Policy Eligibility Verification), `FR4` (Net `Profit_Loss` and `CO2_Saved`/`Waste_Avoided` Metrics), `RAI1` (Demographic Parity `<= 5%`), and `RAI4` (Citation Grounding).
-- **ETL vs. ELT Decision:** **ETL (Extract, Transform, Load)** — Raw CSV and PDF files are extracted, cleaned, chunked, and validated in Python before writing structured artefacts (`prepared_table.csv` and `prepared_text.jsonl`) to storage.
-- **Batch vs. Streaming Rationale:** **Batch Processing** — Both the 5,000-row historical dataset and policy PDFs are static files processed reproducibly per version run rather than live event streams.
-- **Output Locations:**
-  - Part B Prepared Artefacts: `data/processed/prepared_text.jsonl` and `data/processed/prepared_table.csv`
-  - Part B Common Lineage Manifest: `data/week3_manifest.json`
-  - Part C Executable Pipeline Outputs: `data/pipeline_v1/documents/` and `data/pipeline_v1/tabular/`
-- **Provenance / Access Caveat:** Dataset S01 is synthetic (flat simulated logistics cost of 200) and covers orders up to `2025-09-03`. Demographic columns (`User_Age`, `User_Gender`, `User_Location`) remain in the prepared table strictly for RAI1 parity checks and must be dropped prior to model training.
-
----
-
-## Stage Contracts & Failure Responses
+## 4. Pipeline Stage Contracts & Failure Responses (Step C3)
 
 | Stage | Contract / Evidence | Failure Response |
 | :--- | :--- | :--- |
-| **Ingest** | `returns_sustainability_dataset.csv` and `return_policy_guidelines.pdf` exist under `data/raw/` and are readable. | Raise `FileNotFoundError` and halt execution if either source file is missing. |
-| **Inspect** | CSV loads as non-empty DataFrame `(5000, 23)` with expected columns; PDF extracts non-empty character text. | Raise `ValueError` and stop pipeline if table is empty or PDF yields zero extractable text. |
-| **Prepare** | Pathway A outputs paragraph-aware 500-char chunks; Pathway B trims string columns and checks duplicates. | Stop and report transformation failure if chunk list or prepared DataFrame is empty. |
-| **Validate** | `prepared_text.jsonl` and `prepared_table.csv` exist, have byte size `> 0`, and match expected record counts. | Assert failure and block manifest creation if output files are missing, empty, or corrupted. |
-| **Record Lineage** | Source and output SHA-256 checksums, processing configurations, and mappings are written to `week3_manifest.json` and `pipeline_manifest.json`. | Raise checksum or count mismatch error in Cell 6B / Cell 9 if any file fingerprint changes. |
+| **Ingest** | `data/raw/returns_sustainability_dataset.csv` exists, is readable, and matches expected SHA-256 fingerprint. | Raise `FileNotFoundError` and stop execution immediately if the source file is missing or unreadable. |
+| **Inspect** | Dataset is non-empty (`5,000` rows $\times$ `23` columns) with required target (`Return_Status`) and feature columns present. | Raise `ValueError` and stop pipeline if the DataFrame is empty or required columns are missing. |
+| **Prepare / Transform** | `drop_duplicates()` and `.str.strip()` execute cleanly across string columns without altering target labels or dropping valid edge cases. | Halt execution and report transformation error if the prepared DataFrame is empty. |
+| **Validate Output** | `prepared_table.csv` exists on disk, size `> 0` bytes, exported row count (`5,000`) and column list (`23`) match prepared DataFrame, and `Cell 9` rerun SHA-256 fingerprints match 100%. | Raise `AssertionError` / `ValueError` if output file is missing, empty, or fails `Cell 9` repeatability checks. |
+| **Record Lineage** | Source path, SHA-256 hash, processing settings, and output path are written to `week3_manifest.json` and `pipeline_manifest.json`. | Block pipeline completion if manifest file is missing, empty, or shows a SHA-256 checksum mismatch. |
